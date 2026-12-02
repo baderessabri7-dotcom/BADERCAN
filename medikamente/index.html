@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Medikamente lernen auf Deutsch: Quiz (Wofür?) und Lernliste.">
+<title>Medikamenten-Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+img{max-width:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* Layout: a small study site with four views (Start, Quiz, Karteikarten, Lernliste). Medication-label cards; each drug's group shows as a two-tone capsule in its color. */
+:root{
+  --bg:#f7faf9; --card:#ffffff; --soft:#f1f6f5; --ink:#10201d; --muted:#5a6c68; --line:#d3dfdc;
+  --accent:#0f766e; --accent-2:#0b5d56; --accent-ink:#ffffff; --tint:#d9efeb;
+  --good:#1d8a4a; --good-bg:#e1f3e8; --bad:#b9382c; --bad-bg:#fbe6e3; --warn:#b7791f;
+  --display:"Archivo",system-ui,sans-serif; --body:"Atkinson Hyperlegible",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --r:16px; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;margin:0}
+.shell{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:720px;margin:0 auto}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+.top .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:18px;text-decoration:none;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
+.nav{margin-inline-start:auto;display:flex;gap:2px}
+.nav a{font-size:15px;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:8px}
+.nav a[aria-current="page"]{color:var(--accent);background:var(--tint);font-weight:700}
+@media (max-width:520px){.nav a{padding:6px 7px;font-size:14px}.brand span{display:none}}
+
+/* capsule */
+.cap{display:inline-block;width:34px;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--c,#888) 50%,color-mix(in srgb,var(--c,#888) 35%,#ffffff) 50%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12);flex:none;transform:rotate(-20deg)}
+.cap.big{width:56px;height:26px;border-radius:13px}
+
+/* start */
+.hero{padding-block:34px 18px;display:grid;gap:14px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,7vw,52px);line-height:1.02;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:0;color:var(--muted);font-size:18px;max-width:46ch}
+.caps{display:flex;flex-wrap:wrap;gap:10px 6px;padding:4px 0 2px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:8px 18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-family:var(--display);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.choices{display:grid;gap:12px}
+.choice{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;cursor:pointer;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.choice:hover{border-color:var(--accent);transform:translateY(-1px)}
+.choice.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.choice.main small{color:color-mix(in srgb,var(--accent-ink) 80%,transparent)}
+.choice b{display:block;font-family:var(--display);font-size:20px}
+.choice small{color:var(--muted);font-size:14px}
+.choice .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--accent);font-family:var(--display);font-weight:800;font-size:18px}
+.choice.main .ic{background:rgba(255,255,255,.18);color:var(--accent-ink)}
+.choice .go{font-size:22px;opacity:.6}
+
+/* quiz */
+.qbar{display:flex;align-items:center;gap:12px;padding-block:18px 10px;font-size:14px;color:var(--muted)}
+.qbar .pill{font-family:var(--mono);font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.qbar .streak{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line));font-weight:700}
+.qbar .sp{margin-inline-start:auto}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:4px;transition:width .35s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 22px;display:grid;gap:18px;box-shadow:0 10px 30px -18px rgba(10,40,35,.35)}
+.card.enter{animation:enter .35s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
+.label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.label .rx{font-family:var(--mono);color:var(--accent);font-weight:500}
+.drug{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.drug h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,8vw,48px);line-height:1.04;margin:0;letter-spacing:-.02em;overflow-wrap:anywhere}
+.say{font-size:14px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer}
+.say:hover{color:var(--accent);border-color:var(--accent)}
+.q{font-size:18px;font-weight:700;margin:0}
+.opts{display:grid;gap:10px}
+.opt{font-size:17px;text-align:left;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;background:var(--soft);color:var(--ink);border:2px solid transparent;border-radius:14px;padding:13px 14px;cursor:pointer;min-width:0;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover:not([disabled]){border-color:var(--line);transform:translateX(2px)}
+.opt .k{font-family:var(--mono);font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:7px;text-align:center;line-height:24px;background:var(--card)}
+.opt.ok{border-color:var(--good);background:var(--good-bg);animation:pop .35s ease}
+.opt.no{border-color:var(--bad);background:var(--bad-bg);animation:shake .4s ease}
+.opt.ok .k{background:var(--good);color:var(--card);border-color:var(--good)}
+.opt.no .k{background:var(--bad);color:var(--card);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.opt.dim{opacity:.55}
+@keyframes pop{50%{transform:scale(1.02)}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.fb{border-radius:14px;padding:14px 16px;display:grid;gap:8px;font-size:16px;animation:enter .3s ease both}
+.fb.ok{background:var(--good-bg)}.fb.no{background:var(--bad-bg)}
+.fb .v{font-family:var(--display);font-weight:800;font-size:20px}
+.fb.ok .v{color:var(--good)}.fb.no .v{color:var(--bad)}
+.grp{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.merk{font-size:15px;color:var(--muted)}
+.merk code,.list code{font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--card);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+.btn{font-weight:700;font-size:17px;border:0;background:var(--accent);color:var(--accent-ink);padding:13px 22px;border-radius:12px;cursor:pointer}
+.btn:hover{background:var(--accent-2)}
+.btn.ghost{background:none;color:var(--accent);border:2px solid var(--accent)}
+.btn.ghost:hover{background:var(--tint)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.sticky{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4}
+.sticky .btn{width:100%;box-shadow:0 10px 24px -10px rgba(10,60,55,.6)}
+
+/* end */
+.end{text-align:center;display:grid;gap:14px;justify-items:center}
+.ring{width:170px;height:170px}
+.ring text{font-family:var(--display);font-weight:800}
+.missed{width:100%;text-align:left;display:grid;gap:8px}
+.missed .m{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px}
+.missed .m b{font-family:var(--display)}
+.missed .m span{grid-column:2;color:var(--muted);font-size:15px}
+
+/* flashcards */
+.fc{perspective:1200px;cursor:pointer;background:none;border:0;padding:0;width:100%;display:block}
+.fc .in{position:relative;display:grid;transition:transform .5s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d;min-height:300px}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;box-shadow:0 10px 30px -18px rgba(10,40,35,.35)}
+.fc .back{transform:rotateY(180deg)}
+.fc .face h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,8vw,46px);margin:0;letter-spacing:-.02em;overflow-wrap:anywhere}
+.fc .hint{font-size:14px;color:var(--muted)}
+.fc .w{font-size:20px;font-weight:700;max-width:30ch}
+.fcbar{display:flex;gap:10px;margin-top:14px}
+.fcbar .btn{flex:1}
+
+/* list */
+.search{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-block:18px 14px}
+.list{display:grid;gap:14px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+.cat h3{font-family:var(--display);font-size:19px;margin:0;display:flex;align-items:center;gap:12px}
+.cat .sub{font-size:14px;color:var(--muted);margin:2px 0 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:4px 14px;align-items:center;padding-top:9px;border-top:1px solid var(--line);font-size:15px}
+.row b{font-family:var(--display);font-size:16px;overflow-wrap:anywhere}
+.row span{color:var(--muted)}
+.row .say{padding:3px 9px;font-size:13px}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1;grid-row:2}}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.foot{font-size:13px;color:var(--muted);margin-top:26px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top"><div class="in">
+    <a class="brand" href="#quiz"><i class="cap" style="--c:var(--accent)"></i><span>Medikamenten-Trainer</span></a>
+    <nav class="nav" aria-label="Bereiche">
+      <a href="#quiz" data-v="quiz">Quiz</a><a href="#liste" data-v="liste">Liste</a>
+    </nav>
+  </div></header>
+
+  <main class="wrap">
+    <!-- Quiz -->
+    <section id="v-quiz" hidden>
+      <div class="qbar"><span class="pill" id="qPos">1 / 25</span><span class="pill streak" id="qStreak" hidden>Serie 0</span><span class="sp pill" id="qScore">0 richtig</span></div>
+      <div class="prog"><i id="qProg"></i></div>
+      <div id="qCard"></div>
+    </section>
+
+    <!-- List -->
+    <section id="v-liste" hidden>
+      <input class="search" id="search" type="search" placeholder="Medikament oder Wirkung suchen…" autocomplete="off">
+      <div class="list" id="list"></div>
+    </section>
+
+    <p class="foot">Lernhilfe aus deiner eigenen Notiz, kein Ersatz für die Fachinformation. Am Computer: Tasten 1 bis 4 wählen, Enter geht weiter.</p>
+  </main>
+</div>
+
+<script>
+const G={
+ beta:{n:'Betablocker',cat:'Blutdrucksenker (RR-Senker)',c:'#e07a5f',w:'Senkt den Blutdruck und verlangsamt den Puls.',m:'Endung <code>-olol</code> = Betablocker',k:'rr'},
+ ace:{n:'ACE-Hemmer',cat:'Blutdrucksenker (RR-Senker)',c:'#e07a5f',w:'Senkt den Blutdruck und entlastet das Herz.',m:'Endung <code>-pril</code> = ACE-Hemmer',k:'rr'},
+ ca:{n:'Calciumantagonist',cat:'Blutdrucksenker (RR-Senker)',c:'#e07a5f',w:'Senkt den Blutdruck, weil er die Gefäße weitet.',m:'Endung <code>-dipin</code> = Calciumantagonist',k:'rr'},
+ sartan:{n:'Sartan',cat:'Blutdrucksenker (RR-Senker)',c:'#e07a5f',w:'Senkt den Blutdruck, oft als Ersatz für ACE-Hemmer.',m:'Endung <code>-sartan</code> = Sartan',k:'rr'},
+ antikoag:{n:'Antikoagulans',cat:'Antikoagulanzien',c:'#c0392b',w:'Hemmt die Blutgerinnung und schützt vor Thrombosen.',m:'Gegen Blutgerinnsel: Schlaganfall- und Thromboseschutz.',k:'gerinnung'},
+ ass:{n:'Thrombozytenaggregationshemmer',cat:'Antikoagulanzien',c:'#c0392b',w:'Verhindert, dass die Blutplättchen verklumpen.',m:'ASS steht in deiner Notiz bei den Antikoagulanzien. Genau genommen hemmt es die Blutplättchen.',k:'gerinnung'},
+ schleife:{n:'Schleifendiuretikum',cat:'Diuretika',c:'#3d8bd8',w:'Schwemmt Wasser aus, man muss mehr Wasser lassen.',m:'Endung <code>-semid</code> = Schleifendiuretikum',k:'wasser'},
+ kspar:{n:'Kaliumsparendes Diuretikum',cat:'Diuretika',c:'#3d8bd8',w:'Schwemmt Wasser aus und spart dabei Kalium.',m:'Spironolacton: Diuretikum, das Kalium im Körper hält.',k:'wasser'},
+ periph:{n:'Peripheres Analgetikum',cat:'Analgetika',c:'#f2b134',w:'Lindert Schmerzen und senkt Fieber.',m:'Peripher wirksam, kein Betäubungsmittel.',k:'schmerz'},
+ zentral:{n:'Zentrales Analgetikum (Opioid, BtM)',cat:'Analgetika',c:'#f2b134',w:'Lindert starke Schmerzen über das Gehirn.',m:'Zentral wirksam, fällt unter das Betäubungsmittelgesetz (BtM).',k:'schmerz'},
+ ssri:{n:'Antidepressivum',cat:'Antidepressiva',c:'#8e6cc9',w:'Hilft gegen Depressionen und hebt die Stimmung.',m:'Sertralin ist ein SSRI (Serotonin-Wiederaufnahmehemmer).',k:'depr'},
+ hoch:{n:'Hochpotentes Neuroleptikum',cat:'Neuroleptika',c:'#5b5f97',w:'Hilft gegen Psychosen und Halluzinationen.',m:'Hochpotent = stark antipsychotisch, wenig müde machend.',k:'psychose'},
+ nieder:{n:'Niederpotentes Neuroleptikum',cat:'Neuroleptika',c:'#5b5f97',w:'Beruhigt bei Unruhe und hilft beim Einschlafen.',m:'Niederpotent = stark beruhigend, schwach antipsychotisch.',k:'unruhe'},
+ laxans:{n:'Laxans (Abführmittel)',cat:'Laxantien',c:'#7fb069',w:'Hilft gegen Verstopfung.',m:'Laxantien machen den Stuhl weich oder regen den Darm an.',k:'verstopfung'},
+ parkinson:{n:'Antiparkinsonmittel',cat:'Antiparkinson',c:'#d17a9e',w:'Hilft bei Parkinson, weil es das Dopamin stärkt.',m:'Bei Parkinson fehlt Dopamin im Gehirn.',k:'parkinson'},
+ ppi:{n:'Protonenpumpenhemmer (PPI)',cat:'Magenschutz',c:'#4fb3bf',w:'Schützt den Magen, weil es die Magensäure senkt.',m:'Endung <code>-prazol</code> = PPI (Magenschutz)',k:'magen'},
+ antidiarr:{n:'Antidiarrhoikum',cat:'Darm (Durchfall)',c:'#a1785a',w:'Stoppt Durchfall.',m:'Loperamid bremst die Darmbewegung.',k:'durchfall'},
+ probio:{n:'Probiotikum',cat:'Darm (Durchfall)',c:'#a1785a',w:'Baut die Darmflora mit guten Bakterien wieder auf.',m:'Omniflora enthält nützliche Darmbakterien.',k:'flora'},
+ fol:{n:'Vitamin',cat:'Vitamine, Mineralstoffe, Elektrolyte',c:'#e9c46a',w:'Gleicht einen Folsäuremangel aus (Vitamin B9).',m:'Folsäure ist ein B-Vitamin.',k:'fol'},
+ kalium:{n:'Elektrolyt',cat:'Vitamine, Mineralstoffe, Elektrolyte',c:'#e9c46a',w:'Gleicht einen Kaliummangel aus.',m:'Kalinor = Kalium.',k:'kalium'},
+ zink:{n:'Spurenelement',cat:'Vitamine, Mineralstoffe, Elektrolyte',c:'#e9c46a',w:'Gleicht einen Zinkmangel aus.',m:'Unizink = Zink.',k:'zink'},
+ demenz:{n:'Antidementivum',cat:'Antidementiva',c:'#6d9dc5',w:'Bremst das Fortschreiten einer Demenz.',m:'Memantin wird bei Alzheimer-Demenz eingesetzt.',k:'demenz'},
+ ms:{n:'MS-Medikament',cat:'MS-Medikamente',c:'#2a9d8f',w:'Behandelt Multiple Sklerose.',m:'MS = Multiple Sklerose.',k:'ms'},
+};
+/* Medikamente: name, gruppe, eigener Wofür-Satz (optional) */
+const D=[
+ ['Metoprololsuccinat','beta'],['Bisoprolol','beta'],
+ ['Amlodipin','ca'],
+ ['Eliquis','antikoag',null,'Wirkstoff: Apixaban.'],['ASS protect','ass'],
+ ['Torasemid','schleife'],['Furosemid','schleife'],['Spironolacton','kspar'],
+ ['Novaminsulfon','periph'],['Tilidin comp','zentral',null,'Tilidin plus Naloxon.'],
+ ['Sertralin','ssri'],
+ ['Aripiprazol','hoch'],['Pipamperon','nieder'],['Melperon','nieder'],['Promethazin','nieder'],
+ ['Lactulose','laxans'],['Laxoberal','laxans'],
+ ['Rasagilin','parkinson','Verlängert die Wirkung von Dopamin bei Parkinson.'],
+ ['Pantoprazol','ppi'],['Esomeprazol','ppi'],
+ ['Loperamid','antidiarr'],['Omniflora','probio'],
+ ['Kalinor','kalium'],['Unizink','zink'],
+ ['Memantin','demenz'],
+].map(([n,g,w,x],i)=>({id:i,n,g,w:w||G[g].w,x:x||''}));
+/* Gruppen ohne Medikament fallen weg (auch als falsche Antworten) */
+Object.keys(G).forEach(k=>{if(!D.some(d=>d.g===k))delete G[k]});
+
+
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const byName=n=>D.find(d=>d.n===n);
+let weak=store.get('mt-weak-n',{});      // keyed by drug name, survives list changes
+let best=store.get('mt-best',null);
+const hardList=()=>D.filter(d=>(weak[d.n]||0)>0);
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+
+/* ---------- Quiz ---------- */
+let Q={queue:[],total:0,right:0,answered:0,streak:0,cur:null,locked:false,missed:[]};
+function startQuiz(list){Q={queue:shuffle(list&&list.length?list:D),total:0,right:0,answered:0,streak:0,cur:null,locked:false,missed:[]};Q.total=Q.queue.length;nextQ()}
+function opts(d){
+  const key=G[d.g].k,seen=new Set([d.w]),pool=[];
+  shuffle(D).forEach(o=>{if(G[o.g].k!==key&&!seen.has(o.w)){seen.add(o.w);pool.push(o.w)}});
+  return shuffle([d.w,...pool.slice(0,3)]).map(t=>({t,ok:t===d.w}));
+}
+function nextQ(){
+  Q.locked=false;
+  if(!Q.queue.length){endQ();return}
+  const d=Q.cur=Q.queue.shift();
+  $('qCard').innerHTML=`<article class="card enter" aria-live="polite">
+    <div class="label"><span class="rx">Rp.</span><span>Wofür ist dieses Medikament?</span></div>
+    <div class="drug"><h2>${d.n}</h2><button class="say" type="button" id="say">▶ Aussprache</button></div>
+    <div class="opts">${opts(d).map((o,i)=>`<button class="opt" type="button" data-ok="${o.ok?1:0}"><span class="k">${i+1}</span><span>${o.t}</span></button>`).join('')}</div>
+    <div id="fb"></div></article><div class="sticky" id="nxWrap" hidden><button class="btn" type="button" id="nx">Weiter</button></div>`;
+  $('say').onclick=()=>speak(d.n);
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b));
+  paintQ();
+}
+function answer(b){
+  if(Q.locked)return;Q.locked=true;Q.answered++;
+  const d=Q.cur,g=G[d.g],ok=b.dataset.ok==='1';
+  document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('ok');else if(x!==b)x.classList.add('dim')});
+  if(ok){Q.right++;Q.streak++;if(weak[d.n])weak[d.n]=Math.max(0,weak[d.n]-1)}
+  else{b.classList.add('no');Q.streak=0;weak[d.n]=(weak[d.n]||0)+1;if(!Q.missed.includes(d))Q.missed.push(d);Q.queue.splice(Math.min(3,Q.queue.length),0,d);Q.total++}
+  store.set('mt-weak-n',weak);
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">
+    <div class="v">${ok?(Q.streak>=3?'Richtig! '+Q.streak+' in Folge.':'Richtig!'):'Leider falsch.'}</div>
+    <div class="grp"><i class="cap" style="--c:${g.c}"></i>${g.n}</div>
+    <div><b>${d.n}:</b> ${d.w}</div>
+    <div class="merk">${g.m}${d.x?' '+d.x:''}</div>
+    ${ok?'':'<div class="merk">Dieses Medikament kommt gleich noch einmal.</div>'}</div>`;
+  $('nxWrap').hidden=false;$('nx').onclick=nextQ;$('nx').focus({preventScroll:true});
+  paintQ();
+}
+function endQ(){
+  Q.ended=true;
+  const pct=Q.total?Math.round(Q.right/Q.total*100):0;
+  best=Math.max(best||0,pct);store.set('mt-best',best);
+  const C=2*Math.PI*70,off=C*(1-pct/100);
+  $('qCard').innerHTML=`<article class="card enter end">
+    <div class="label"><span class="rx">Rp.</span><span>Runde beendet</span></div>
+    <svg class="ring" viewBox="0 0 170 170" aria-label="${pct} Prozent richtig"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="70" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 85 85)"/><text x="85" y="95" text-anchor="middle" font-size="34" fill="var(--ink)">${pct} %</text></svg>
+    <div>${Q.right} von ${Q.total} Antworten richtig.</div>
+    ${Q.missed.length?`<div class="missed"><div class="merk">Diese Medikamente hattest du falsch:</div>${Q.missed.map(d=>`<div class="m"><i class="cap" style="--c:${G[d.g].c}"></i><b>${d.n}</b><span>${d.w}</span></div>`).join('')}</div>`:'<div class="merk">Alles beim ersten Mal richtig. Stark!</div>'}
+    <div class="actions" style="justify-content:center"><button class="btn" type="button" id="again">Neue Runde</button>${Q.missed.length?'<button class="btn ghost" type="button" id="againHard">Nur die falschen üben</button>':''}</div></article>`;
+  $('again').onclick=()=>startQuiz();
+  if(Q.missed.length){const m=Q.missed.slice();$('againHard').onclick=()=>startQuiz(m)}
+  paintQ(true);
+}
+function paintQ(end){
+  $('qPos').textContent=end?'Fertig':`${Math.min(Q.answered+1,Q.total)} / ${Q.total}`;
+  $('qScore').textContent=`${Q.right} richtig`;
+  $('qStreak').hidden=Q.streak<2;$('qStreak').textContent=`Serie ${Q.streak}`;
+  $('qProg').style.width=(Q.total?Q.answered/Q.total*100:0)+'%';
+}
+
+
+/* ---------- List ---------- */
+function renderList(q=''){
+  q=q.trim().toLowerCase();
+  const cats=[...new Set(Object.values(G).map(g=>g.cat))];
+  const html=cats.map(cat=>{
+    const gs=Object.entries(G).filter(([,g])=>g.cat===cat);
+    const body=gs.map(([id,g])=>{
+      const ds=D.filter(d=>d.g===id&&(!q||(d.n+' '+d.w+' '+g.n+' '+cat).toLowerCase().includes(q)));
+      if(!ds.length)return '';
+      return `<p class="sub"><b>${g.n}</b> · ${g.m}</p>`+ds.map(d=>`<div class="row"><b>${d.n}</b><span>${d.w}${d.x?' '+d.x:''}</span><button class="say" type="button" data-say="${d.n}" aria-label="${d.n} anhören">▶</button></div>`).join('');
+    }).join('');
+    return body?`<div class="cat"><h3><i class="cap" style="--c:${gs[0][1].c}"></i>${cat}</h3>${body}</div>`:'';
+  }).join('');
+  $('list').innerHTML=html||'<div class="empty">Nichts gefunden.</div>';
+}
+$('search').addEventListener('input',e=>renderList(e.target.value));
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+/* ---------- Router ---------- */
+const views=['quiz','liste'];
+function go(v,keepQuiz){
+  if(!views.includes(v))v='quiz';
+  views.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='quiz'&&!keepQuiz&&(!Q.cur||Q.ended))startQuiz();
+  if(v==='liste')renderList($('search').value);
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+document.addEventListener('keydown',e=>{
+  if(!$('v-quiz').hidden){
+    if(/^[1-4]$/.test(e.key)&&!Q.locked){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)answer(b)}
+    else if(e.key==='Enter'&&Q.locked&&$('nx')&&document.activeElement!==$('nx')){e.preventDefault();nextQ()}
+  }
+});
+go(location.hash.slice(1)||'quiz');
+</script>
+</body>
+</html>
